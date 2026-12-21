@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shinkanzen Master N2 Dokkai - [対比] Luyện tập 4–5</title>
+  <style>
+    :root {
+      --pink-dark: #c95679;
+      --pink-mid: #e28da7;
+      --pink-soft: #fff0f4;
+      --pink-border: #f3cdd9;
+      --text-main: #2f2327;
+      --text-sub: #7a5f68;
+      --ok-bg: #e8f8ee;
+      --ok-border: #2f9e5b;
+      --ok-text: #1c5c36;
+      --err-bg: #fdeaea;
+      --err-border: #d94848;
+      --err-text: #7d2323;
+      --reading-size: 19px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans JP", "Hiragino Kaku Gothic ProN", sans-serif;
+      min-height: 100vh;
+      color: var(--text-main);
+      padding: 20px;
+      background:
+        radial-gradient(circle at 12% 18%, rgba(255, 228, 236, 0.95) 0%, transparent 45%),
+        radial-gradient(circle at 88% 82%, rgba(248, 187, 208, 0.85) 0%, transparent 45%),
+        linear-gradient(135deg, #fde2e9 0%, #f8d4e0 50%, #f5e1ea 100%);
+      overflow-x: hidden;
+    }
+
+    .petal {
+      position: fixed;
+      top: -30px;
+      background: linear-gradient(135deg, #ffc2d4 0%, #ff9ebb 100%);
+      border-radius: 150% 0 150% 0;
+      opacity: 0.65;
+      pointer-events: none;
+      z-index: 0;
+      animation: fall linear infinite;
+    }
+    @keyframes fall {
+      0% { transform: translateY(-20px) rotate(0deg) translateX(0); opacity: 0.75; }
+      100% { transform: translateY(105vh) rotate(360deg) translateX(55px); opacity: 0.15; }
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 960px;
+      margin: 0 auto;
+      background: rgba(255, 255, 255, 0.97);
+      border-radius: 26px;
+      padding: 26px 30px 30px;
+      box-shadow: 0 20px 50px rgba(201, 86, 121, 0.2);
+      backdrop-filter: blur(8px);
+    }
+
+    .top-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 16px;
+      border-bottom: 1.5px solid #f4d5df;
+      margin-bottom: 18px;
+    }
+
+    .brand-title {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--pink-dark);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-sub {
+      font-size: 13px;
+      color: var(--text-sub);
+      font-weight: 600;
+      margin-top: 2px;
+    }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .tool-btn {
+      border: 1.5px solid var(--pink-border);
+      background: var(--pink-soft);
+      color: var(--pink-dark);
+      font-weight: 700;
+      font-size: 14px;
+      padding: 7px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.18s;
+    }
+    .tool-btn:hover { background: #ffe2ea; }
+
+    .nav-tabs {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .tab-btn {
+      border: none;
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      background: var(--pink-soft);
+      color: var(--pink-dark);
+      transition: all 0.2s;
+    }
+    .tab-btn.active {
+      background: var(--pink-dark);
+      color: #fff;
+      box-shadow: 0 6px 16px rgba(201, 86, 121, 0.28);
+    }
+    .tab-btn:hover:not(.active) { background: #ffe2ea; }
+
+    .passage-card {
+      background: #fff9fb;
+      border: 1.5px solid var(--pink-border);
+      border-left: 6px solid var(--pink-dark);
+      border-radius: 18px;
+      padding: 22px 24px;
+      margin-bottom: 20px;
+    }
+
+    .passage-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .badge {
+      display: inline-block;
+      background: var(--pink-dark);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .source-text {
+      font-size: 13px;
+      color: var(--text-sub);
+      font-style: italic;
+    }
+
+    .paragraph-block {
+      margin-bottom: 14px;
+    }
+    .paragraph-block:last-child { margin-bottom: 0; }
+
+    .jp-text {
+      font-size: var(--reading-size);
+      line-height: 1.95;
+      color: #24191c;
+      text-indent: 1em;
+    }
+
+    .vi-trans {
+      display: none;
+      margin-top: 8px;
+      padding: 10px 14px;
+      background: #fff0f4;
+      border-radius: 10px;
+      font-size: calc(var(--reading-size) - 3px);
+      line-height: 1.6;
+      color: #5d3e48;
+      border-left: 3px solid var(--pink-mid);
+    }
+    .vi-trans.show { display: block; animation: fadeIn 0.25s ease; }
+
+    .notes-box {
+      margin-top: 14px;
+      padding-top: 10px;
+      border-top: 1px dashed #e7bdcc;
+      font-size: 13.5px;
+      color: var(--text-sub);
+      line-height: 1.6;
+    }
+
+    .question-card {
+      background: #fff;
+      border: 1.5px solid #f0d7e0;
+      border-radius: 18px;
+      padding: 20px 22px;
+      margin-bottom: 18px;
+    }
+
+    .q-title {
+      font-size: calc(var(--reading-size) - 1px);
+      font-weight: 800;
+      color: var(--pink-dark);
+      margin-bottom: 4px;
+    }
+
+    .q-vi {
+      font-size: 14px;
+      color: var(--text-sub);
+      margin-bottom: 14px;
+      display: none;
+    }
+    .q-vi.show { display: block; }
+
+    .options-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .opt-btn {
+      text-align: left;
+      padding: 14px 16px;
+      border-radius: 14px;
+      border: 1.5px solid #ebd0da;
+      background: #fff;
+      font-size: calc(var(--reading-size) - 2px);
+      line-height: 1.55;
+      color: var(--text-main);
+      cursor: pointer;
+      transition: all 0.18s;
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+    }
+    .opt-num {
+      font-weight: 800;
+      color: var(--pink-dark);
+      min-width: 24px;
+    }
+    .opt-btn:hover:not(:disabled) {
+      border-color: var(--pink-dark);
+      background: #fff6f9;
+      transform: translateY(-1px);
+    }
+    .opt-btn.correct {
+      background: var(--ok-bg);
+      border-color: var(--ok-border);
+      color: var(--ok-text);
+      font-weight: 700;
+    }
+    .opt-btn.correct .opt-num { color: var(--ok-text); }
+    .opt-btn.wrong {
+      background: var(--err-bg);
+      border-color: var(--err-border);
+      color: var(--err-text);
+    }
+    .opt-btn.wrong .opt-num { color: var(--err-text); }
+
+    .action-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .toggle-btn {
+      flex: 1;
+      min-width: 170px;
+      border: none;
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      background: var(--pink-soft);
+      color: var(--pink-dark);
+      border: 1.5px solid var(--pink-border);
+      transition: all 0.18s;
+    }
+    .toggle-btn.active {
+      background: var(--pink-dark);
+      color: #fff;
+      border-color: var(--pink-dark);
+    }
+    .toggle-btn:hover:not(.active) { background: #ffe2ea; }
+
+    .panel {
+      display: none;
+      background: #fff9fb;
+      border: 1.5px dashed #e5b3c4;
+      border-radius: 16px;
+      padding: 18px 20px;
+      margin-bottom: 16px;
+      font-size: 15px;
+      line-height: 1.65;
+    }
+    .panel.show { display: block; animation: fadeIn 0.25s ease; }
+
+    .panel-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--pink-dark);
+      margin-bottom: 10px;
+    }
+
+    .exp-item { margin-bottom: 8px; }
+    .exp-wrong-list { padding-left: 18px; color: #5b434b; }
+    .exp-wrong-list li { margin-bottom: 4px; }
+
+    table.vocab-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14.5px;
+    }
+    table.vocab-table th, table.vocab-table td {
+      padding: 9px 10px;
+      border-bottom: 1px solid #f2d5df;
+      text-align: left;
+    }
+    table.vocab-table th {
+      background: #ffe9f0;
+      color: var(--pink-dark);
+      font-weight: 800;
+    }
+    .hv-tag {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--pink-dark);
+      background: #fff0f4;
+      padding: 2px 7px;
+      border-radius: 6px;
+    }
+
+    .footer-nav {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 10px;
+      gap: 10px;
+    }
+    .nav-step-btn {
+      border: none;
+      background: var(--pink-dark);
+      color: #fff;
+      font-weight: 700;
+      font-size: 14px;
+      padding: 11px 20px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .nav-step-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+    .nav-step-btn:hover:not(:disabled) { background: #b44668; }
+
+
+    .finish-screen {
+      display: none;
+      text-align: center;
+      padding: 40px 24px;
+      background: #fff9fb;
+      border: 1.5px solid var(--pink-border);
+      border-radius: 22px;
+      margin: 10px 0 18px;
+      animation: fadeIn 0.35s ease;
+    }
+    .finish-screen.show { display: block; }
+    .finish-icon { font-size: 60px; margin-bottom: 12px; }
+    .finish-title {
+      font-size: 26px;
+      font-weight: 800;
+      color: var(--pink-dark);
+      margin-bottom: 12px;
+    }
+    .finish-score {
+      display: inline-block;
+      font-size: 19px;
+      font-weight: 800;
+      color: var(--ok-text);
+      background: var(--ok-bg);
+      border: 1.5px solid var(--ok-border);
+      padding: 8px 22px;
+      border-radius: 999px;
+      margin-bottom: 16px;
+    }
+    .finish-msg {
+      font-size: 16px;
+      color: var(--text-sub);
+      line-height: 1.7;
+      margin-bottom: 24px;
+    }
+    .finish-btn {
+      border: none;
+      background: var(--pink-dark);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 700;
+      padding: 13px 26px;
+      border-radius: 14px;
+      cursor: pointer;
+      transition: all 0.2s;
+      box-shadow: 0 6px 16px rgba(201, 86, 121, 0.25);
+    }
+    .finish-btn:hover { background: #b44668; transform: translateY(-1px); }
+    .hidden { display: none !important; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="top-header">
+      <div>
+        <div class="brand-title">🌸 Shinkanzen Master N2 Dokkai — [対比] Đối chiếu</div>
+        <div class="brand-sub">Phần 1.1: Hiểu cấu trúc bài văn • Luyện tập 4–5</div>
+      </div>
+      <div class="toolbar">
+        <button class="tool-btn" onclick="changeFont(-1)" title="Giảm cỡ chữ">A-</button>
+        <button class="tool-btn" onclick="changeFont(1)" title="Tăng cỡ chữ">A+</button>
+        <button class="tool-btn" onclick="resetCurrent()">Làm lại ↻</button>
+      </div>
+    </div>
+
+    <div class="nav-tabs" id="navTabs"></div>
+
+    <div id="lessonContent"></div>
+    <div id="finishScreen" class="finish-screen">
+      <div class="finish-icon">🎉🌸🎉</div>
+      <div class="finish-title">Chúc mừng bạn đã hoàn thành!</div>
+      <div class="finish-score" id="finalScoreText">Kết quả: 0 / 0 câu đúng</div>
+      <p class="finish-msg">
+        Bạn đã hoàn thành <strong>Luyện tập 4–5</strong> thuộc dạng <strong>[対比] Đối chiếu</strong>.<br />
+        Cảm ơn bạn đã chăm chỉ luyện tập — chúc bạn học thật tốt và chinh phục thành công JLPT N2 nhé! 🌸
+      </p>
+      <button class="finish-btn" onclick="restartAll()">Luyện tập lại từ đầu ↻</button>
+    </div>
+
+
+    <div class="footer-nav">
+      <button class="nav-step-btn" id="prevBtn" onclick="goStep(-1)">← Bài trước</button>
+      <button class="nav-step-btn" id="nextBtn" onclick="goStep(1)">Bài tiếp theo →</button>
+    </div>
+  </div>
+
+  <script>
+    const data = [
+  {
+    "id": 4,
+    "title": "練習4 (Luyện tập 4)",
+    "source": "苅谷剛彦、西研『考えあう技術――教育と社会を哲学する』筑摩書房",
+    "paragraphs": [
+      {
+        "jp": "近代以前の社会では、職業はおのずと定められていることが多く、選択の幅はきわめて小さかった。さらに、生まれて死ぬまで同じコミュニティ（注1）のなかで暮らす人が多かった。",
+        "vi": "Trong xã hội trước thời kỳ cận đại, nghề nghiệp thường được định sẵn một cách tự nhiên, phạm vi lựa chọn cực kỳ nhỏ hẹp. Hơn nữa, nhiều người sống trong cùng một cộng đồng từ lúc sinh ra cho đến khi qua đời."
+      },
+      {
+        "jp": "それに対して近代社会では、人びとは自由に職業を選択できる。また国内ならば自由に移動することもできるし、自由に起業したり、趣味やボランティアのサークルをつくって活動することもできる。",
+        "vi": "Ngược lại, trong xã hội cận đại, con người có thể tự do lựa chọn nghề nghiệp. Ngoài ra, nếu trong phạm vi trong nước thì còn có thể tự do di chuyển, tự do khởi nghiệp, hoặc lập các câu lạc bộ sở thích hay tình nguyện để hoạt động."
+      },
+      {
+        "jp": "つまり、近代社会では一人ひとりの「自由」という理念が大切にされ、さまざまな自由な活動が保証されている。そしてそれに対応して、社会の側も、不特定多数の人びとやモノや情報がさまざまに行き交う（注2）空間となっているのである。",
+        "vi": "Tóm lại, trong xã hội cận đại, lý tưởng 'tự do' của từng cá nhân được coi trọng, và nhiều hoạt động tự do đa dạng được bảo đảm. Tương ứng với điều đó, về phía xã hội cũng trở thành một không gian nơi đông đảo người, vật và thông tin không xác định qua lại đa dạng với nhau."
+      }
+    ],
+    "notes": [
+      "（注1）コミュニティ：地域社会 (cộng đồng địa phương)",
+      "（注2）行き交う：行ったり来たりする (đi lại, giao lưu qua lại)"
+    ],
+    "question": "問い：この文章で筆者が最も言いたいことは何か。",
+    "question_vi": "Câu hỏi: Điều tác giả muốn nói nhất trong bài văn này là gì?",
+    "options": [
+      "近代以前、人はずっと移動せずに暮らしてきたが、近代以降は移動の自由を得た。",
+      "近代社会では個人の自由が重視され、職業選択や移動等の活動も自由になった。",
+      "近代以前は自由がなかったため、近代社会の人びとはそれを非常に大切に考えている。",
+      "近代社会になって自由が保証されたが、人も情報も多すぎて社会が不安定になった。"
+    ],
+    "correctIndex": 1,
+    "explanation": {
+      "contrast": "Đối chiếu thời kỳ: <strong>Xã hội tiền cận đại (近代以前)</strong> ⇔ <strong>Xã hội cận đại (近代社会)</strong>.",
+      "point": "Cụm từ đối chiếu <strong>「それに対して」</strong> và từ tóm tắt <strong>「つまり」</strong> chỉ rõ: khác với xã hội tiền cận đại (nghề nghiệp định sẵn, sống cố định), xã hội cận đại coi trọng 'tự do' cá nhân và bảo đảm nhiều hoạt động tự do như chọn nghề, di chuyển, khởi nghiệp...",
+      "why_correct": "<strong>Đáp án 2 đúng:</strong> Khớp hoàn toàn với câu tóm tắt sau 「つまり」 ở đoạn cuối.",
+      "why_wrong": [
+        "1: Chỉ nói đến ý 'di chuyển', bỏ sót ý chính là sự tự do cá nhân nói chung và tự do chọn nghề, hoạt động.",
+        "3: Bài không nói lý do người cận đại coi trọng tự do là 'vì trước đó không có tự do'.",
+        "4: Không có thông tin nào nói xã hội 'bất ổn' (不安定になった)."
+      ]
+    },
+    "vocab": [
+      {
+        "word": "近代以前",
+        "hira": "きんだいいぜん",
+        "hv": "CẬN ĐẠI DĨ TIỀN",
+        "meaning": "trước thời kỳ cận đại"
+      },
+      {
+        "word": "おのずと",
+        "hira": "おのずと",
+        "hv": "",
+        "meaning": "một cách tự nhiên, đương nhiên"
+      },
+      {
+        "word": "選択の幅",
+        "hira": "せんたくのはば",
+        "hv": "TUYỂN TRẠCH BỨC",
+        "meaning": "phạm vi lựa chọn"
+      },
+      {
+        "word": "起業する",
+        "hira": "きぎょうする",
+        "hv": "KHỞI NGHIỆP",
+        "meaning": "khởi nghiệp, lập công ty"
+      },
+      {
+        "word": "理念",
+        "hira": "りねん",
+        "hv": "LÝ NIỆM",
+        "meaning": "lý tưởng, quan niệm"
+      },
+      {
+        "word": "保証される",
+        "hira": "ほしょうされる",
+        "hv": "BẢO CHỨNG",
+        "meaning": "được bảo đảm"
+      },
+      {
+        "word": "不特定多数",
+        "hira": "ふとくていたすう",
+        "hv": "BẤT ĐẶC ĐỊNH ĐA SỐ",
+        "meaning": "số đông không xác định"
+      }
+    ]
+  },
+  {
+    "id": 5,
+    "title": "練習5 (Luyện tập 5)",
+    "source": "外山滋比古『新エディターシップ』みすず書房",
+    "paragraphs": [
+      {
+        "jp": "知名度の高い執筆者ばかり適当に揃えて一冊の雑誌をつくる編集は、たとえて言えば、インスタント食品（注1）をうまく使って食卓を賑わす料理人みたいなものだ。失敗の危険は少ないかもしれないが、創る喜びは少ない。",
+        "vi": "Việc biên tập làm ra một cuốn tạp chí bằng cách chỉ chọn qua loa toàn những tác giả có tên tuổi cao, nếu ví von thì giống như người đầu bếp khéo léo dùng thực phẩm ăn liền để làm bàn ăn thêm phong phú. Rủi ro thất bại có thể ít, nhưng niềm vui sáng tạo cũng ít."
+      },
+      {
+        "jp": "そこへゆくと、まだ固いつぼみ（注2）を見つけ出して、これにあたたかい春の風を送り、花に育てる編集の仕事はそれ自体がひとつの芸術である。そういうことの可能なエディターはそれほど多くいるとは考えられないが、すぐれた才能の開花のかげにはきわめてしばしばこういう創造的編集が存在するのではあるまいか。",
+        "vi": "Còn ngược lại, công việc biên tập tìm ra những 'nụ hoa' còn e ấp, thổi vào đó làn gió xuân ấm áp và nuôi dưỡng thành hoa nở rộ thì bản thân nó đã là một nghệ thuật. Không nghĩ rằng có nhiều biên tập viên làm được điều đó đến thế, nhưng chẳng phải đằng sau sự nở rộ của những tài năng xuất chúng thường xuyên có sự hiện diện của công việc biên tập sáng tạo như thế này hay sao?"
+      }
+    ],
+    "notes": [
+      "（注1）インスタント食品：ほとんど手間をかけずに簡単に食べられる食品 (thực phẩm ăn liền)",
+      "（注2）つぼみ：花がまだ咲かないで閉じている状態 (nụ hoa)"
+    ],
+    "question": "問い：この文章で筆者が最も言いたいことは何か。",
+    "question_vi": "Câu hỏi: Điều tác giả muốn nói nhất trong bài văn này là gì?",
+    "options": [
+      "まだ有名でない執筆者の才能が花開くかげには、優秀な編集者がいる。",
+      "雑誌をつくるということは、花を育てるように創造的で芸術的な仕事である。",
+      "簡単につくられた雑誌より、時間をかけて編集された雑誌のほうが内容が良い。",
+      "優秀な才能を持つ編集者がいれば、より良い雑誌がつくれるようになる。"
+    ],
+    "correctIndex": 0,
+    "explanation": {
+      "contrast": "Đối chiếu 2 kiểu biên tập: <strong>Chỉ gom tác giả nổi tiếng (như dùng đồ ăn liền)</strong> ⇔ <strong>Tìm kiếm và bồi dưỡng tác giả chưa nổi (như chăm nụ hoa nở)</strong>.",
+      "point": "Từ chuyển ý đối chiếu <strong>「そこへゆくと」</strong> dẫn vào câu kết mang tính khẳng định chủ trương của tác giả: đằng sau việc tài năng xuất chúng nở rộ (<em>tác giả chưa nổi → nở hoa</em>) thường có những biên tập viên sáng tạo, giỏi giang.",
+      "why_correct": "<strong>Đáp án 1 đúng:</strong> Khớp chính xác với hình ảnh ẩn dụ ở đoạn 2: đằng sau sự nở rộ tài năng của tác giả chưa nổi tiếng là sự tồn tại của biên tập viên xuất sắc.",
+      "why_wrong": [
+        "2: Nói chung chung 'làm tạp chí' là sai, vì tác giả chỉ khen kiểu biên tập thứ 2 (tìm và nuôi dưỡng tài năng mới).",
+        "3: Bài không so sánh 'chất lượng nội dung' giữa tạp chí làm nhanh và làm lâu.",
+        "4: Quá chung chung, không nêu rõ ý cốt lõi là 'phát hiện và bồi dưỡng tài năng chưa nổi tiếng'."
+      ]
+    },
+    "vocab": [
+      {
+        "word": "知名度",
+        "hira": "ちめいど",
+        "hv": "TRI DANH ĐỘ",
+        "meaning": "mức độ nổi tiếng, danh tiếng"
+      },
+      {
+        "word": "執筆者",
+        "hira": "しっぴつしゃ",
+        "hv": "CHẤP BÚT GIẢ",
+        "meaning": "tác giả, người viết bài"
+      },
+      {
+        "word": "揃える",
+        "hira": "そろえる",
+        "hv": "",
+        "meaning": "tập hợp, chuẩn bị đầy đủ"
+      },
+      {
+        "word": "食卓を賑わす",
+        "hira": "しょくたくをにぎわす",
+        "hv": "THỰC TRÁC",
+        "meaning": "làm bàn ăn thêm phong phú, xôm tụ"
+      },
+      {
+        "word": "そこへゆくと",
+        "hira": "そこへゆくと",
+        "hv": "",
+        "meaning": "ngược lại, so với điều đó"
+      },
+      {
+        "word": "開花",
+        "hira": "かいか",
+        "hv": "KHAI HOA",
+        "meaning": "nở hoa; nở rộ (tài năng)"
+      },
+      {
+        "word": "創造的",
+        "hira": "そうぞうてき",
+        "hv": "SÁNG TẠO ĐÍCH",
+        "meaning": "mang tính sáng tạo"
+      }
+    ]
+  }
+];
+    let currentIdx = 0;
+    let fontSize = 19;
+    let showTrans = false;
+    let showExp = false;
+    let showVocab = false;
+    let selectedMap = {};
+
+    function createPetals() {
+      for (let i = 0; i < 16; i++) {
+        const p = document.createElement('div');
+        p.className = 'petal';
+        const s = Math.random() * 10 + 8;
+        p.style.width = s + 'px';
+        p.style.height = (s * 0.72) + 'px';
+        p.style.left = Math.random() * 100 + 'vw';
+        p.style.animationDuration = (Math.random() * 8 + 8) + 's';
+        p.style.animationDelay = (Math.random() * 8) + 's';
+        document.body.appendChild(p);
+      }
+    }
+
+    function changeFont(delta) {
+      fontSize = Math.max(15, Math.min(28, fontSize + delta));
+      document.documentElement.style.setProperty('--reading-size', fontSize + 'px');
+    }
+
+    let isFinished = false;
+
+    function selectExercise(idx) {
+      isFinished = false;
+      currentIdx = idx;
+      showTrans = false;
+      showExp = false;
+      showVocab = false;
+      render();
+    }
+
+    function goStep(dir) {
+      if (isFinished && dir === -1) {
+        selectExercise(data.length - 1);
+        return;
+      }
+      const next = currentIdx + dir;
+      if (next >= 0 && next < data.length) {
+        selectExercise(next);
+      } else if (next === data.length && dir === 1) {
+        showFinishScreen();
+      }
+    }
+
+    function showFinishScreen() {
+      isFinished = true;
+      let correctCount = 0;
+      data.forEach((item, idx) => {
+        if (selectedMap[idx] === item.correctIndex) correctCount++;
+      });
+      const percent = Math.round((correctCount / data.length) * 100);
+      document.getElementById('finalScoreText').textContent = `Kết quả: ${correctCount} / ${data.length} câu đúng (${percent}%)`;
+      document.getElementById('lessonContent').classList.add('hidden');
+      document.getElementById('finishScreen').classList.add('show');
+      document.getElementById('prevBtn').disabled = false;
+      document.getElementById('prevBtn').textContent = '← Xem lại bài cuối';
+      document.getElementById('nextBtn').style.display = 'none';
+      renderTabs();
+    }
+
+    function restartAll() {
+      selectedMap = {};
+      selectExercise(0);
+    }
+
+    function resetCurrent() {
+      delete selectedMap[currentIdx];
+      showTrans = false;
+      showExp = false;
+      showVocab = false;
+      render();
+    }
+
+    function pickOption(optIdx) {
+      selectedMap[currentIdx] = optIdx;
+      render();
+    }
+
+    function togglePanel(type) {
+      if (type === 'trans') showTrans = !showTrans;
+      if (type === 'exp') showExp = !showExp;
+      if (type === 'vocab') showVocab = !showVocab;
+      render();
+    }
+
+    function renderTabs() {
+      const nav = document.getElementById('navTabs');
+      nav.innerHTML = data.map((item, idx) => `
+        <button class="tab-btn ${(!isFinished && idx === currentIdx) ? 'active' : ''}" onclick="selectExercise(${idx})">
+          ${item.title}
+        </button>
+      `).join('');
+    }
+
+    function render() {
+      renderTabs();
+      const item = data[currentIdx];
+      const chosen = selectedMap[currentIdx];
+      const answered = chosen !== undefined;
+
+      const paragraphsHtml = item.paragraphs.map(p => `
+        <div class="paragraph-block">
+          <div class="jp-text">${p.jp}</div>
+          <div class="vi-trans ${showTrans ? 'show' : ''}"><strong>Dịch:</strong> ${p.vi}</div>
+        </div>
+      `).join('');
+
+      const notesHtml = item.notes && item.notes.length
+        ? `<div class="notes-box">${item.notes.map(n => `<div>${n}</div>`).join('')}</div>`
+        : '';
+
+      const optionsHtml = item.options.map((opt, idx) => {
+        let cls = 'opt-btn';
+        if (answered) {
+          if (idx === item.correctIndex) cls += ' correct';
+          else if (idx === chosen) cls += ' wrong';
+        }
+        return `
+          <button class="${cls}" ${answered ? 'disabled' : ''} onclick="pickOption(${idx})">
+            <span class="opt-num">${idx + 1}</span>
+            <span>${opt}</span>
+          </button>
+        `;
+      }).join('');
+
+      const wrongHtml = item.explanation.why_wrong.map(w => `<li>${w}</li>`).join('');
+      const vocabRows = item.vocab.map(v => `
+        <tr>
+          <td><strong>${v.word}</strong></td>
+          <td>${v.hira}</td>
+          <td>${v.hv ? `<span class="hv-tag">${v.hv}</span>` : '—'}</td>
+          <td>${v.meaning}</td>
+        </tr>
+      `).join('');
+
+      document.getElementById('lessonContent').innerHTML = `
+        <div class="passage-card">
+          <div class="passage-meta">
+            <span class="badge">[対比] Đối chiếu • ${item.title}</span>
+            <span class="source-text">Nguồn: ${item.source}</span>
+          </div>
+          ${paragraphsHtml}
+          ${notesHtml}
+        </div>
+
+        <div class="question-card">
+          <div class="q-title">${item.question}</div>
+          <div class="q-vi ${showTrans ? 'show' : ''}">${item.question_vi}</div>
+          <div class="options-grid">
+            ${optionsHtml}
+          </div>
+        </div>
+
+        <div class="action-row">
+          <button class="toggle-btn ${showTrans ? 'active' : ''}" onclick="togglePanel('trans')">
+            🇻🇳 ${showTrans ? 'Ẩn dịch tiếng Việt' : 'Hiện dịch tiếng Việt'}
+          </button>
+          <button class="toggle-btn ${showExp ? 'active' : ''}" onclick="togglePanel('exp')">
+            💡 ${showExp ? 'Ẩn giải thích đáp án' : 'Xem giải thích đáp án'}
+          </button>
+          <button class="toggle-btn ${showVocab ? 'active' : ''}" onclick="togglePanel('vocab')">
+            📚 ${showVocab ? 'Ẩn từ vựng mới' : 'Tra từ vựng mới'}
+          </button>
+        </div>
+
+        <div class="panel ${showExp ? 'show' : ''}">
+          <div class="panel-title">💡 Phân tích cấu trúc & Giải thích đáp án</div>
+          <div class="exp-item">• <strong>Điểm đối chiếu:</strong> ${item.explanation.contrast}</div>
+          <div class="exp-item">• <strong>Ý chính:</strong> ${item.explanation.point}</div>
+          <div class="exp-item" style="color: #1c5c36;">• ${item.explanation.why_correct}</div>
+          <div class="exp-item"><strong>Các phương án khác:</strong></div>
+          <ul class="exp-wrong-list">${wrongHtml}</ul>
+        </div>
+
+        <div class="panel ${showVocab ? 'show' : ''}">
+          <div class="panel-title">📚 Từ vựng mới cần lưu ý</div>
+          <table class="vocab-table">
+            <thead>
+              <tr>
+                <th>Từ vựng</th>
+                <th>Cách đọc</th>
+                <th>Hán Việt</th>
+                <th>Nghĩa tiếng Việt</th>
+              </tr>
+            </thead>
+            <tbody>${vocabRows}</tbody>
+          </table>
+        </div>
+      `;
+
+      document.getElementById('lessonContent').classList.remove('hidden');
+      document.getElementById('finishScreen').classList.remove('show');
+      document.getElementById('prevBtn').disabled = currentIdx === 0;
+      document.getElementById('prevBtn').textContent = '← Bài trước';
+      const nextBtn = document.getElementById('nextBtn');
+      nextBtn.style.display = 'inline-block';
+      nextBtn.disabled = false;
+      nextBtn.textContent = currentIdx === data.length - 1 ? 'Hoàn thành & xem kết quả 🎉' : 'Bài tiếp theo →';
+    }
+
+    createPetals();
+    render();
+  </script>
+</body>
+</html>
